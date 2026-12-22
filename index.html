@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yakıt defteri</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yakıt">
+<meta name="theme-color" content="#0b4a57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="view"></main>
+<nav id="tabs" aria-label="Bölümler">
+  <button data-tab="ozet"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg>Özet</button>
+  <button data-tab="gecmis"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Kayıtlar</button>
+  <button data-tab="ayar"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2.5M17 16v2.5"/></svg>Araç</button>
+  <button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Yakıt ekle</button>
+</nav>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog id="ask"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

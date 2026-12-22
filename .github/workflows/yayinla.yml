@@ -1,0 +1,45 @@
+# Her sabah EPDK fiyatlarını yeniler ve uygulamayı GitHub Pages'te yayınlar.
+name: Fiyatları güncelle ve yayınla
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *" # 06.17 Türkiye
+permissions: { contents: write, pages: write, id-token: write }
+jobs:
+  fiyat:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: fiyat }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: EPDK fiyatlarını çek (alınamayan iller eski fiyatıyla kalır)
+        run: node scripts/update-prices.mjs
+      - name: Değiştiyse kaydet
+        if: always()
+        run: |
+          git diff --quiet data/prices.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fiyat listesi güncellendi" data/prices.json
+          git pull --rebase && git push
+  yayinla:
+    needs: fiyat
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency: { group: yayin }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: mkdir _site && cp -r index.html app.css sw.js manifest.webmanifest js vendor fonts data icons _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: pages
+        uses: actions/deploy-pages@v4

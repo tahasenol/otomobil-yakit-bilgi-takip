@@ -1,0 +1,1 @@
+{"name":"yakit-takip","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs","prices":"node scripts/update-prices.mjs"}}
