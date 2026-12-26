@@ -1,7 +1,7 @@
 // Çevrimdışı çalışma: uygulama dosyaları önbellekten, fiyat listesi önce ağdan gelir.
-const V = 'yakit-v1';
+const V = 'yakit-v2';
 const CORE = ['./', 'app.css', 'manifest.webmanifest', 'data/prices.json', 'icons/icon-192.png', 'icons/apple-180.png',
-  ...['app', 'care', 'db', 'logic', 'ocr', 'receipt', 'year'].map(n => `js/${n}.js`),
+  ...['app', 'backup', 'care', 'db', 'logic', 'ocr', 'receipt', 'year'].map(n => `js/${n}.js`),
   ...[500, 600, 700].flatMap(w => [`fonts/barlow-latin-${w}-normal.woff2`, `fonts/barlow-latin-ext-${w}-normal.woff2`])];
 const OCR = ['tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'tur.traineddata.gz'].map(n => 'vendor/' + n);
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(async c => { await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))); c.addAll(OCR).catch(() => {}); })); });

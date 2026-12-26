@@ -5,10 +5,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *" # 06.17 Türkiye
-permissions: { contents: write, pages: write, id-token: write }
+permissions: { contents: read }
 jobs:
   fiyat:
     if: github.event_name != 'push'
+    permissions: { contents: write }   # yalnız fiyat listesini kaydetmek için
     runs-on: ubuntu-latest
     timeout-minutes: 120
     concurrency: { group: fiyat }
@@ -29,6 +30,7 @@ jobs:
   yayinla:
     needs: fiyat
     if: always()
+    permissions: { contents: read, pages: write, id-token: write }
     runs-on: ubuntu-latest
     concurrency: { group: yayin }
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }

@@ -4,6 +4,7 @@ import * as C from './care.js';
 import { yearReview, years } from './year.js';
 import { parseReceipt } from './receipt.js';
 import { loadImage, readText, thumbnail } from './ocr.js';
+import { readBackup } from './backup.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -204,12 +205,9 @@ function ayar() {
   $('#restore').onclick = () => $('#rfile').click();
   $('#rfile').onchange = async e => {
     const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    let data; try { data = JSON.parse(await file.text()); } catch { /* aşağıda ele alınır */ }
-    const good = data?.app === 'yakit-takip' && Array.isArray(data.entries) && data.settings?.vehicles?.length &&
-      data.entries.every(x => x && typeof x.id === 'string' && !isNaN(new Date(x.date)) && x.tl > 0 && (x.cat || x.lt > 0) && (x.km == null || x.km >= 0));
-    if (!good) return toast('Bu dosya geçerli bir yedek değil');
+    const data = readBackup(await file.text());
+    if (!data) return toast('Bu dosya geçerli bir yedek değil');
     if (!await ask('Yedek yüklensin mi?', `Telefondaki ${demo ? 'örnek' : all.length} kayıt silinir, yerine yedekteki ${data.entries.length} kayıt gelir.`, 'Yedeği yükle')) return;
-    data.entries = data.entries.map(x => ({ ...x, tl: +x.tl, ...(x.cat ? {} : { lt: +x.lt, price: +x.price }), km: x.km == null ? null : +x.km, photo: false }));
     await db.replaceAll(data.entries, data.settings); if (demo) cfg = real; demo = false; cfg = { ...cfg, ...data.settings }; all = data.entries; render(); toast('Yedek yüklendi');
   };
   if ($('#undemo')) $('#undemo').onclick = async () => { demo = false; cfg = real; await load(); go(() => tab = 'ozet', 'back'); };
@@ -246,7 +244,7 @@ function setup() {
   const { f, d, err, send } = sheet('Hatırlatmalar', `<p class="note" style="margin:0">Bilmediğini boş bırak, sonra eklersin.</p>
     <label class="check"><span>MTV<small>31 Ocak ve 31 Temmuz son ödeme günleri</small></span><input type="checkbox" id="r-mtv" ${m.mtv ? 'checked' : ''}></label>
     ${date('r-muayene', 'Muayene geçerlilik sonu', m.muayene)}${date('r-sigorta', 'Trafik sigortası bitişi', m.sigorta)}${date('r-kasko', 'Kasko bitişi', m.kasko)}
-    <div class="two">${date('r-yag', 'Yağ bakımı tarihi', m.yag?.date)}<label>ya da kilometresi<input id="r-km" class="num" inputmode="numeric" autocomplete="off" placeholder="${last ? L.num(Math.ceil((last + C.OIL_STEP) / 1000) * 1000) : 'Örnek: 60000'}" value="${m.yag?.km ?? ''}"></label></div>
+    <div class="two">${date('r-yag', 'Yağ bakımı tarihi', m.yag?.date)}<label>ya da kilometresi<input id="r-km" class="num" inputmode="numeric" autocomplete="off" placeholder="${last ? L.num(Math.ceil((last + C.OIL_STEP) / 1000) * 1000) : 'Örnek: 60000'}" value="${esc(m.yag?.km)}"></label></div>
     <p class="note" style="margin-top:-6px">Yağ bakımında hangisi önce dolarsa o hatırlatılır.</p>`);
   send(() => {
     const val = id => f(id).value || null, km = f('r-km').value ? L.parseNum(f('r-km').value, false) : null;
@@ -333,7 +331,7 @@ function form(e, openCamera) {
   <label class="check"><span>Depo doldu<small>Tüketim hesabını kesinleştirir</small></span><input type="checkbox" id="full" ${e.full ? 'checked' : ''}></label>
   <div class="two"><label>Yakıt<select id="fuel">${Object.entries(FUEL).map(([k, n]) => `<option value="${k}" ${k === e.fuel ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>İstasyon<input id="station" list="stations" autocomplete="off" value="${esc(e.station)}" maxlength="40"></label></div>
   <datalist id="stations">${[...new Set([...all.map(x => x.station).filter(Boolean), ...brands()])].map(s => `<option>${esc(s)}</option>`).join('')}</datalist>
-  <label>Tarih ve saat<input type="datetime-local" id="date" value="${e.date ?? L.localISO()}"></label>
+  <label>Tarih ve saat<input type="datetime-local" id="date" value="${esc(e.date ?? L.localISO())}"></label>
   <label>Not<input id="note" autocomplete="off" value="${esc(e.note)}" maxlength="120"></label>
   <p class="err" id="err" role="alert"></p><button class="btn go">Kaydet</button>${old ? '<button type="button" class="btn bad" id="del">Kaydı sil</button>' : ''}</form>`;
   const f = id => $('#' + id, d), val = id => L.parseNum(f(id).value), put = (id, n, dig = 2) => f(id).value = !n ? '' : id === 'price' ? n.toFixed(2).replace('.', ',') : show(n, dig);

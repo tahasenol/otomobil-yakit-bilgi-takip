@@ -1,0 +1,23 @@
+Yakıt defteri
+Telif hakkı (c) 2026 tahasenol. Tüm hakları saklıdır.
+
+Bu depodaki kod, tasarım, çizim, görsel, metin ve sesler yalnızca incelenmek
+üzere herkese açıktır. Yazılı izin olmadan kopyalanamaz, değiştirilemez,
+dağıtılamaz, satılamaz; uygulama mağazalarında ya da başka bir adreste aynen
+veya değiştirilerek yayımlanamaz. Uygulamayı kendi adresinden kullanmak
+serbesttir. GitHub'ın kullanım koşullarının verdiği haklar saklıdır.
+
+Üçüncü taraf bileşenler bu metnin dışındadır, kendi lisanslarıyla kullanılır:
+Tesseract.js ve Türkçe dil verisi (vendor/LICENSE.txt), Barlow (fonts/OFL.txt).
+Fiyat verisi EPDK'nın web servislerinden gelir.
+
+---
+
+Copyright (c) 2026 tahasenol. All rights reserved.
+
+The code, design, artwork, text and sounds in this repository are public for
+viewing only. No permission is granted to copy, modify, distribute, sell or
+publish them, in whole or in part, in any app store or elsewhere, without prior
+written permission. Using the app at its own address is allowed. Rights granted
+by the GitHub Terms of Service are unaffected. Third-party components listed
+above remain under their own licenses.

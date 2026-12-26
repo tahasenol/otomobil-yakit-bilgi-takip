@@ -1,0 +1,14 @@
+// README görselleri ve bağlantı önizlemesi: uygulamanın gerçek ekranları, kendi örnek verisiyle.
+// Çalıştırma: NODE_PATH=$(npm root -g) node tanitim/ekran.cjs (playwright gerekir)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '..');
+const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/json', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg' };
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TYPE[f.split('.').pop()] || 'application/octet-stream' }).end(fs.readFileSync(f)); }).listen(0), U = `http://localhost:${s.address().port}/`;
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => console.log(e.message));
+  const shot = async n => { await p.waitForTimeout(900); await p.screenshot({ path: path.join(__dirname, `ekran-${n}.jpg`), type: 'jpeg', quality: 86 }); }, tab = t => p.evaluate(x => { document.querySelector(`[data-tab=${x}]`).click(); scrollTo(0, 0); }, t);
+  await p.goto(U); await p.click('[data-demo]'); await p.waitForTimeout(3500); await shot(1); await tab('gecmis'); await shot(2); await tab('ayar'); await shot(3);
+  await p.evaluate(() => document.querySelector('[data-year]').click()); await shot(4);
+  const o = await b.newPage({ viewport: { width: 1200, height: 630 } }), img = n => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, `ekran-${n}.jpg`)).toString('base64');
+  await o.goto(U + 'manifest.webmanifest'); await o.setContent(`<link rel="stylesheet" href="${U}app.css"><style>html,body{margin:0;padding:0;background:#0b4a57;height:630px;overflow:hidden}div.k{position:absolute;left:84px;top:196px;color:#fff;font-family:Barlow,sans-serif}h1{font-size:88px;line-height:1;margin:0 0 26px;font-weight:700;letter-spacing:-.02em;color:#fff}p{font-size:36px;line-height:1.35;margin:0;color:#cfe6ea}img{position:absolute;width:290px;border-radius:38px;border:7px solid #06282f}</style><div class="k"><h1>Yakıt defteri</h1><p>Güncel fiyat, fişten okuma,<br>gerçek tüketim.</p></div><img src="${img(1)}" style="left:600px;top:70px"><img src="${img(2)}" style="left:866px;top:140px">`);
+  await o.waitForTimeout(500); await o.screenshot({ path: path.join(ROOT, 'icons/paylas.jpg'), type: 'jpeg', quality: 88 }); await b.close(); s.close(); process.exit(0);
+})();
