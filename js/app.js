@@ -189,7 +189,8 @@ function ayar() {
     <label>Genelde aldığın istasyon<select id="brand"><option value="">Belirli değil</option>${brands().map(b => `<option ${b === cfg.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div></section>
   <section><h2>Yedek</h2><p class="note">Kayıtlar yalnızca bu telefonda durur. ${cfg.backup ? `Son yedek ${fmt(cfg.backup, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Henüz yedek alınmadı.'} Yedek dosyasını iCloud Drive ya da Google Drive\'a kaydet. Fiş fotoğrafları yedeğe girmez.</p>
     <div class="set"><button class="btn go" id="backup">Yedek al</button><button class="btn" id="csv">Excel için CSV aktar</button><button class="btn" id="restore">Yedekten geri yükle</button><input type="file" id="rfile" accept=".json,application/json" hidden></div></section>
-  ${demo ? '<section><button class="btn bad" id="undemo">Örnek verilerden çık</button></section>' : ''}`;
+  ${demo ? '<section><button class="btn bad" id="undemo">Örnek verilerden çık</button></section>' : ''}
+  <p class="note" style="text-align:center;margin-top:28px">© 2026 Taha</p>`;
   $('#cname').onchange = e => { v.name = e.target.value.trim() || 'Aracım'; saveCfg(); render(); };
   $('#brand').onchange = e => { cfg.brand = e.target.value; saveCfg(); };
   if ($('#cal')) $('#cal').onclick = async () => { if (await toCalendar(v)) { v.cal = C.icsKey(v.rem); saveCfg(); render(); } };
